@@ -11,3 +11,11 @@
 - Free-text statuses: `Pagado`, `COBRADO`, `ok`, `pte cobro`, `Pendiente de pago`.
 - Customers who are already in the demo (matched by phone or email), and an exact duplicate row.
 - Rows that should be rejected: an impossible date, a date that is not a date, a missing plate, a missing or negative amount, no phone or email, and an unknown status. There is also a blank line.
+
+Import it from **Clientes → Importar historial**, or from the shell:
+
+```bash
+python manage.py import_history demo/historial_taller_antiguo.csv --dry-run
+```
+
+Leave out `--dry-run` to save. Importing the same file again creates nothing new.

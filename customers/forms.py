@@ -44,3 +44,18 @@ class VehicleForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean_vin(self):
         return self.cleaned_data["vin"].upper().replace(" ", "")
+
+
+class HistoryImportForm(BootstrapFormMixin, forms.Form):
+    file = forms.FileField(
+        label="Archivo CSV",
+        help_text="Exportación del sistema antiguo, separada por punto y coma.",
+        widget=forms.ClearableFileInput(attrs={"accept": ".csv,text/csv"}),
+    )
+    dry_run = forms.BooleanField(label="Solo comprobar, sin guardar nada", required=False, initial=True)
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        if upload.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("El archivo no puede pasar de 2 MB.")
+        return upload

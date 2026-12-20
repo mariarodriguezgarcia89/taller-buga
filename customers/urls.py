@@ -6,6 +6,7 @@ app_name = "customers"
 
 urlpatterns = [
     path("clientes/", views.CustomerListView.as_view(), name="customer_list"),
+    path("clientes/importar/", views.HistoryImportView.as_view(), name="history_import"),
     path("clientes/nuevo/", views.CustomerCreateView.as_view(), name="customer_create"),
     path("clientes/<int:pk>/", views.CustomerDetailView.as_view(), name="customer_detail"),
     path("clientes/<int:pk>/editar/", views.CustomerUpdateView.as_view(), name="customer_update"),
