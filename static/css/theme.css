@@ -255,3 +255,7 @@
 .import-stat { display: flex; flex-direction: column; align-items: center; padding: .75rem; border-radius: .6rem; background: #f4f6f9; color: #5b6b7c; font-size: .85rem; }
 .import-stat i { font-size: 1.1rem; }
 .import-stat strong { font-size: 1.6rem; line-height: 1.2; color: var(--tb-navy); }
+
+/* Demo account hint on the login page */
+.demo-login { padding: 1rem; border-radius: .6rem; background: #fff6ec; border: 1px dashed var(--tb-orange); }
+.demo-login code { color: var(--tb-navy); font-weight: 600; }

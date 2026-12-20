@@ -1,0 +1,18 @@
+# Render Blueprint: New → Blueprint → pick this repository.
+# The database lives in Neon (free Postgres); paste its connection string as DATABASE_URL.
+services:
+  - type: web
+    name: taller-buga
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DEMO_USERNAME
+        value: demo
+      - key: DEMO_PASSWORD
+        value: berbes-2026
