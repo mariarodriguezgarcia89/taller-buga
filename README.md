@@ -4,16 +4,6 @@ Aplicación de gestión para un taller mecánico (ficticio) de Vigo: clientes, v
 
 Hecha con Django 6, Bootstrap 5 y WeasyPrint.
 
-## Demo
-
-La demo pública se publica en Render. En la pantalla de inicio de sesión hay un botón para entrar con la cuenta de demo:
-
-| Usuario | Contraseña |
-|---|---|
-| `demo` | `berbes-2026` |
-
-Los datos son ficticios. Se restauran cada noche, así que puedes crear, editar y borrar lo que quieras.
-
 ## Ejecutarlo en local
 
 ```bash
@@ -35,9 +25,13 @@ Para lanzar los tests:
 pytest
 ```
 
+Si defines `DEMO_USERNAME` y `DEMO_PASSWORD` en `.env` y ejecutas `python manage.py ensure_demo_user`, la pantalla de inicio de sesión muestra esa cuenta con un botón para entrar.
+
 ## Despliegue
+
+El proyecto está preparado para publicarse, aunque todavía no hay una demo online.
 
 - **Imagen:** `Dockerfile`, servida con gunicorn. WhiteNoise sirve los estáticos.
 - **Arranque:** `bin/start.sh` aplica las migraciones, carga los datos de ejemplo si la base está vacía y crea la cuenta de demo.
 - **Infraestructura:** `render.yaml` define el servicio web en Render. La base de datos es Postgres en Neon.
-- **Reseteo nocturno:** `.github/workflows/reset-demo.yml` restaura los datos cada noche.
+- **Reseteo nocturno:** `.github/workflows/reset-demo.yml` restaura los datos de la demo. De momento solo se lanza a mano; la programación nocturna se activa cuando la demo esté online.

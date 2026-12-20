@@ -1,9 +1,10 @@
 name: Reset demo data
 
-# Visitors can edit and delete anything in the demo, so it is restored every night.
+# Visitors can edit and delete anything in the demo, so it should be restored every night.
+# Manual only until the demo is online: add the DATABASE_URL secret, then uncomment the schedule.
 on:
-  schedule:
-    - cron: "0 3 * * *" # 03:00 UTC
+  # schedule:
+  #   - cron: "0 3 * * *" # 03:00 UTC
   workflow_dispatch:
 
 jobs:
