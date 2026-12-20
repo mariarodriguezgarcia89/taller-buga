@@ -20,6 +20,11 @@
   </div>
 
   <div class="d-flex flex-wrap gap-2">
+    {% if quote.is_editable %}
+    <a href="{% url 'billing:quote_update' quote.pk %}" class="btn btn-outline-primary">
+      <i class="bi bi-pencil me-1"></i> Editar
+    </a>
+    {% endif %}
     {% for status, label, css_class, icon in actions %}
     <form method="post" action="{% url 'billing:quote_status' quote.pk %}"
           {% if status == "rejected" %}onsubmit="return confirm('¿Rechazar este presupuesto? No se podrá deshacer.');"{% endif %}>

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object %}Editar {{ object.number }}{% else %}Nuevo presupuesto{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'billing:quote_list' %}{% endif %}"
+   class="text-decoration-none small">
+  <i class="bi bi-arrow-left"></i> {% if object %}{{ object.number }}{% else %}Presupuestos{% endif %}
+</a>
+<h1 class="h3 fw-bold mt-2 mb-4">
+  {% if object %}Editar presupuesto {{ object.number }}{% else %}Nuevo presupuesto{% endif %}
+</h1>
+
+<form method="post" novalidate id="quote-form">
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+  <div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+      <div class="card p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3"><i class="bi bi-car-front me-1"></i> Cliente y vehículo</h2>
+        <div class="row">
+          <div class="col-md-6">{% include "includes/form_field.html" with field=form.customer %}</div>
+          <div class="col-md-6">{% include "includes/form_field.html" with field=form.vehicle %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "includes/form_field.html" with field=form.issue_date %}</div>
+          <div class="col-md-6">{% include "includes/form_field.html" with field=form.valid_until %}</div>
+        </div>
+        {% include "includes/form_field.html" with field=form.notes %}
+      </div>
+
+      <div class="card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="h6 fw-bold text-uppercase text-secondary mb-0"><i class="bi bi-wrench-adjustable me-1"></i> Trabajos y recambios</h2>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-add-line>
+            <i class="bi bi-plus-lg me-1"></i> Añadir línea
+          </button>
+        </div>
+
+        {{ formset.management_form }}
+        {% for error in formset.non_form_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+
+        <div class="table-responsive">
+          <table class="table align-top mb-0">
+            <thead>
+              <tr>
+                <th>Catálogo</th>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>Precio (€)</th>
+                <th class="text-end">Importe</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody data-lines>
+              {% for line in formset %}
+                {% include "billing/includes/quote_line_row.html" %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {# Blank row the script clones when adding a line; __prefix__ is replaced by its index. #}
+        <template id="empty-line">
+          {% include "billing/includes/quote_line_row.html" with line=formset.empty_form %}
+        </template>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card p-4 sticky-top" style="top: 1rem;">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Totales</h2>
+        <dl class="row mb-2">
+          <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+          <dd class="col-5 text-end" data-total="subtotal">0,00 €</dd>
+          <dt class="col-7 fw-normal text-secondary">Descuento (<span data-total="discount-percent">0</span> %)</dt>
+          <dd class="col-5 text-end" data-total="discount">−0,00 €</dd>
+          <dt class="col-7 fw-normal text-secondary">Base imponible</dt>
+          <dd class="col-5 text-end" data-total="base">0,00 €</dd>
+          <dt class="col-7 fw-normal text-secondary">IVA (<span data-total="vat-percent">21</span> %)</dt>
+          <dd class="col-5 text-end" data-total="vat">0,00 €</dd>
+          <dt class="col-7 fw-bold fs-5 border-top pt-2">Total</dt>
+          <dd class="col-5 text-end fw-bold fs-5 border-top pt-2 mb-0" data-total="total">0,00 €</dd>
+        </dl>
+        <p class="small text-secondary mb-4">
+          <i class="bi bi-shield-check me-1"></i>El descuento de la aseguradora del cliente se aplica solo al guardar.
+        </p>
+        <button type="submit" class="btn btn-accent w-100 mb-2">
+          <i class="bi bi-check-lg me-1"></i> {% if object %}Guardar cambios{% else %}Crear presupuesto{% endif %}
+        </button>
+        <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'billing:quote_list' %}{% endif %}"
+           class="btn btn-outline-primary w-100">Cancelar</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+{{ form_data|json_script:"quote-form-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/quote_form.js' %}"></script>
+{% endblock %}

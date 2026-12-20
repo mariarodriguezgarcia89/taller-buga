@@ -1,0 +1,27 @@
+<tr class="quote-line{% if line.DELETE.value %} d-none{% endif %}" data-line>
+  <td style="min-width: 200px;">
+    {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
+    {{ line.catalog_item }}
+    {% for error in line.catalog_item.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </td>
+  <td style="min-width: 240px;">
+    {{ line.description }}
+    {% for error in line.description.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    {% for error in line.non_field_errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </td>
+  <td style="width: 110px;">
+    {{ line.quantity }}
+    {% for error in line.quantity.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </td>
+  <td style="width: 140px;">
+    {{ line.unit_price }}
+    {% for error in line.unit_price.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  </td>
+  <td class="text-end text-nowrap fw-semibold pt-3" data-line-amount>0,00 €</td>
+  <td class="text-end">
+    <span class="d-none">{{ line.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-remove-line title="Quitar línea" aria-label="Quitar línea">
+      <i class="bi bi-trash"></i>
+    </button>
+  </td>
+</tr>

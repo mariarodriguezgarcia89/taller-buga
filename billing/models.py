@@ -188,6 +188,15 @@ class Quote(BillingDocument):
     def get_absolute_url(self):
         return reverse("billing:quote_detail", args=[self.pk])
 
+    @property
+    def is_editable(self):
+        return self.status == self.Status.DRAFT
+
+    def apply_customer_insurer(self):
+        """Copy the customer's insurer and its current discount onto the quote."""
+        self.insurer = self.customer.insurer
+        self.discount_percent = self.insurer.discount_percent if self.insurer else Decimal("0.00")
+
     def change_status(self, new_status):
         if new_status not in self.ALLOWED_TRANSITIONS[self.status]:
             raise ValidationError("Ese cambio de estado no está permitido.")
