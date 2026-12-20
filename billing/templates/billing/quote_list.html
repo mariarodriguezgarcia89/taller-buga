@@ -48,7 +48,7 @@
       <tbody>
         {% for quote in quote_list %}
         <tr>
-        <td><a href="{{ quote.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ quote.number }}</a></td>
+          <td class="text-nowrap"><a href="{{ quote.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ quote.number }}</a></td>
           <td class="text-nowrap">{{ quote.issue_date|date:"d/m/Y" }}</td>
           <td>{{ quote.customer.display_name }}</td>
           <td><span class="badge text-bg-dark font-monospace">{{ quote.vehicle.plate }}</span></td>

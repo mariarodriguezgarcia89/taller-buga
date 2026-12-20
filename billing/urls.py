@@ -11,4 +11,7 @@ urlpatterns = [
     path("presupuestos/<int:pk>/editar/", views.QuoteUpdateView.as_view(), name="quote_update"),
     path("presupuestos/<int:pk>/estado/", views.QuoteStatusUpdateView.as_view(), name="quote_status"),
     path("presupuestos/<int:pk>/facturar/", views.QuoteInvoiceCreateView.as_view(), name="quote_invoice"),
+    path("facturas/", views.InvoiceListView.as_view(), name="invoice_list"),
+    path("facturas/<int:pk>/", views.InvoiceDetailView.as_view(), name="invoice_detail"),
+    path("facturas/<int:pk>/cobrar/", views.InvoiceMarkPaidView.as_view(), name="invoice_mark_paid"),
 ]

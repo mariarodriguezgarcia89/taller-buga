@@ -1,0 +1,17 @@
+<div class="card p-4">
+  <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Totales</h2>
+  <dl class="row mb-0">
+    <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+    <dd class="col-5 text-end">{{ doc.subtotal|floatformat:"2g" }} €</dd>
+    {% if doc.discount_percent %}
+    <dt class="col-7 fw-normal text-secondary">Descuento ({{ doc.discount_percent|floatformat:"-2" }} %)</dt>
+    <dd class="col-5 text-end">−{{ doc.discount_amount|floatformat:"2g" }} €</dd>
+    {% endif %}
+    <dt class="col-7 fw-normal text-secondary">Base imponible</dt>
+    <dd class="col-5 text-end">{{ doc.taxable_base|floatformat:"2g" }} €</dd>
+    <dt class="col-7 fw-normal text-secondary">IVA ({{ doc.vat_rate|floatformat:"-2" }} %)</dt>
+    <dd class="col-5 text-end">{{ doc.vat_amount|floatformat:"2g" }} €</dd>
+    <dt class="col-7 fw-bold fs-5 border-top pt-2">Total</dt>
+    <dd class="col-5 text-end fw-bold fs-5 border-top pt-2 mb-0">{{ doc.total|floatformat:"2g" }} €</dd>
+  </dl>
+</div>
