@@ -14,8 +14,8 @@
 
 Import it from **Clientes → Importar historial**, or from the shell:
 
-\\\ash
+```bash
 python manage.py import_history demo/historial_taller_antiguo.csv --dry-run
-\\\
+```
 
-Leave out \--dry-run\ to save. Importing the same file again creates nothing new.
+Leave out `--dry-run` to save. Importing the same file again creates nothing new.
