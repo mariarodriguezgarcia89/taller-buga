@@ -4,10 +4,10 @@
 
 {% block content %}
 <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{{ customer.get_absolute_url }}{% endif %}"
-   class="text-decoration-none small">
+   class="back-link">
   <i class="bi bi-arrow-left"></i> {% if object %}{{ object.plate }}{% else %}{{ customer.display_name }}{% endif %}
 </a>
-<h1 class="h3 fw-bold mt-2 mb-1">{% if object %}Editar vehículo{% else %}Nuevo vehículo{% endif %}</h1>
+<h1 class="page-title">{% if object %}Editar vehículo{% else %}Nuevo vehículo{% endif %}</h1>
 <p class="text-secondary mb-4"><i class="bi bi-person me-1"></i>{{ customer.display_name }}</p>
 
 <form method="post" novalidate>
@@ -28,8 +28,8 @@
   <div class="d-flex gap-2 mt-4" style="max-width: 720px;">
     <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{{ customer.get_absolute_url }}{% endif %}"
        class="btn btn-outline-primary ms-auto">Cancelar</a>
-    <button type="submit" class="btn btn-accent">
-      <i class="bi bi-check-lg me-1"></i> {% if object %}Guardar cambios{% else %}Añadir vehículo{% endif %}
+    <button type="submit" class="btn btn-primary">
+      {% if object %}Guardar cambios{% else %}Añadir vehículo{% endif %}
     </button>
   </div>
 </form>

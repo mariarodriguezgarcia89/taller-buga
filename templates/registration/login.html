@@ -4,85 +4,64 @@
 {% block title %}Iniciar sesión{% endblock %}
 
 {% block body %}
-<div class="login-page" style="--login-bg: url('{% static 'img/login-berbes.webp' %}');">
-  <div class="login-layout container-fluid">
-    <div class="row min-vh-100 align-items-center">
+<div class="login">
+  <div class="login-art" style="--login-bg: url('{% static 'img/login-berbes.webp' %}');">
+    <p class="login-art-title">Gestión de clientes, presupuestos y facturas del taller de la Ribeira do Berbés.</p>
+    <p class="login-credit">«Mercado del Berbés, Vigo» · Enrique Simonet, 1905 · Dominio público</p>
+  </div>
 
-      <div class="col-lg-7 d-none d-lg-flex flex-column justify-content-end align-self-stretch login-hero">
-        <p class="login-kicker mb-2"><i class="bi bi-geo-alt-fill me-1"></i> Ribeira do Berbés · Vigo</p>
-        <h1 class="login-headline mb-3">Taller Buga</h1>
-        <p class="login-tagline mb-5">
-          Clientes, presupuestos y facturas del taller,<br>a dos pasos de la ría.
-        </p>
-        <p class="login-credit mb-0">
-          «Mercado del Berbés, Vigo» · Enrique Simonet, 1905 · Dominio público
-        </p>
-      </div>
-
-      <div class="col-lg-5 d-flex justify-content-center py-5">
-        <div class="card login-card p-4 p-md-5">
-          <div class="text-center mb-4">
-            <div class="stat-icon mx-auto mb-3"><i class="bi bi-wrench-adjustable"></i></div>
-            <h2 class="h4 fw-bold mb-1">Hola de nuevo</h2>
-            <p class="text-secondary mb-0">Entra para gestionar el taller</p>
-          </div>
-
-          {% if form.errors %}
-          <div class="alert alert-danger py-2"><i class="bi bi-exclamation-circle me-1"></i> Usuario o contraseña incorrectos.</div>
-          {% endif %}
-
-          <form method="post">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-            <div class="mb-3">
-              <label for="id_username" class="form-label">Usuario</label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-person"></i></span>
-                <input type="text" name="username" id="id_username" class="form-control"
-                       value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
-              </div>
-            </div>
-            <div class="mb-4">
-              <label for="id_password" class="form-label">Contraseña</label>
-              <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                <input type="password" name="password" id="id_password" class="form-control"
-                       autocomplete="current-password" required>
-              </div>
-            </div>
-            <button type="submit" class="btn btn-accent btn-lg w-100">
-              Entrar <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-          </form>
-
-          {% if demo_login %}
-          <div class="demo-login mt-4">
-            <p class="fw-semibold mb-1"><i class="bi bi-stars me-1"></i> ¿Solo quieres echar un vistazo?</p>
-            <p class="small mb-2">
-              Usuario <code>{{ demo_login.username }}</code> · contraseña <code>{{ demo_login.password }}</code>.
-              Los datos son ficticios y se restauran cada noche.
-            </p>
-            <button type="button" class="btn btn-sm btn-outline-primary" id="fill-demo"
-                    data-username="{{ demo_login.username }}" data-password="{{ demo_login.password }}">
-              Usar la cuenta de demo
-            </button>
-          </div>
-          <script>
-            document.getElementById("fill-demo").addEventListener("click", (event) => {
-              document.getElementById("id_username").value = event.currentTarget.dataset.username;
-              document.getElementById("id_password").value = event.currentTarget.dataset.password;
-              event.currentTarget.closest(".card").querySelector("form").requestSubmit();
-            });
-          </script>
-          {% endif %}
-
-          <p class="text-center small text-secondary mt-4 mb-0 d-lg-none">
-            <i class="bi bi-geo-alt-fill me-1"></i>Taller Buga · en el Berbés, Vigo
-          </p>
-        </div>
-      </div>
-
+  <div class="login-panel">
+    <div class="brand">
+      <span class="brand-mark">B</span>
+      <span><span class="brand-name">Taller Buga</span><span class="brand-place">Berbés · Vigo</span></span>
     </div>
+
+    <div class="login-form">
+      <h1>Iniciar sesión</h1>
+      <p class="text-secondary mb-4">Usa tu cuenta del taller.</p>
+
+      {% if form.errors %}
+      <div class="alert alert-danger">Usuario o contraseña incorrectos.</div>
+      {% endif %}
+
+      <form method="post" id="login-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label for="id_username" class="form-label">Usuario</label>
+          <input type="text" name="username" id="id_username" class="form-control"
+                 value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label for="id_password" class="form-label">Contraseña</label>
+          <input type="password" name="password" id="id_password" class="form-control"
+                 autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Entrar</button>
+      </form>
+
+      {% if demo_login %}
+      <div class="demo-note">
+        <p>
+          Cuenta de demostración: usuario <code>{{ demo_login.username }}</code>,
+          contraseña <code>{{ demo_login.password }}</code>. Los datos son ficticios.
+        </p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="fill-demo"
+                data-username="{{ demo_login.username }}" data-password="{{ demo_login.password }}">
+          Usar la cuenta de demo
+        </button>
+      </div>
+      <script>
+        document.getElementById("fill-demo").addEventListener("click", (event) => {
+          document.getElementById("id_username").value = event.currentTarget.dataset.username;
+          document.getElementById("id_password").value = event.currentTarget.dataset.password;
+          document.getElementById("login-form").requestSubmit();
+        });
+      </script>
+      {% endif %}
+    </div>
+
+    <p class="login-foot">Proyecto de portfolio · datos de ejemplo</p>
   </div>
 </div>
 {% endblock %}
