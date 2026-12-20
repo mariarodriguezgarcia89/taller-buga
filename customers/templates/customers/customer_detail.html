@@ -4,27 +4,22 @@
 {% block title %}{{ customer.display_name }}{% endblock %}
 
 {% block content %}
-<a href="{% url 'customers:customer_list' %}" class="text-decoration-none small">
+<a href="{% url 'customers:customer_list' %}" class="back-link">
   <i class="bi bi-arrow-left"></i> Clientes
 </a>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-2 mb-4">
-  <div class="d-flex align-items-center gap-3">
-    <div class="stat-icon">
-      <i class="bi {% if customer.customer_type == 'company' %}bi-building{% else %}bi-person{% endif %}"></i>
-    </div>
-    <div>
-      <h1 class="h3 fw-bold mb-0">{{ customer.display_name }}</h1>
-      <span class="text-secondary">{{ customer.get_customer_type_display }}</span>
-    </div>
+<div class="page-header">
+  <div>
+    <h1>{{ customer.display_name }}</h1>
+    <p class="page-sub">{{ customer.get_customer_type_display }}</p>
   </div>
-  <a href="{% url 'customers:customer_update' customer.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i> Editar</a>
+  <a href="{% url 'customers:customer_update' customer.pk %}" class="btn btn-outline-primary">Editar</a>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-4">
     <div class="card p-4">
-      <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Datos</h2>
+      <h2 class="section-title">Datos</h2>
       <dl class="mb-0">
         <dt class="small text-secondary fw-normal">NIF/CIF</dt>
         <dd>{{ customer.tax_id|default:"—" }}</dd>
@@ -43,7 +38,7 @@
         <dd class="mb-0">
           {% if customer.insurer %}
             {{ customer.insurer }}
-            <span class="badge rounded-pill text-bg-light">{{ customer.insurer.discount_percent|floatformat:"-2" }} % dto.</span>
+            <span class="status">{{ customer.insurer.discount_percent|floatformat:"-2" }} % dto.</span>
           {% else %}—{% endif %}
         </dd>
       </dl>
@@ -52,12 +47,10 @@
 
   <div class="col-lg-8 d-flex flex-column gap-4">
     <div class="card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">
-          <i class="bi bi-car-front me-1"></i> Vehículos
-        </h2>
-        <a href="{% url 'customers:vehicle_create' customer.pk %}" class="btn btn-sm btn-accent">
-          <i class="bi bi-plus-lg"></i> Añadir vehículo
+            <div class="card-head">
+        <h2 class="section-title">Vehículos</h2>
+        <a href="{% url 'customers:vehicle_create' customer.pk %}" class="btn btn-sm btn-primary">
+          Añadir vehículo
         </a>
       </div>
       {% if vehicles %}
@@ -65,7 +58,7 @@
         {% for vehicle in vehicles %}
         <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
           <div>
-            <a href="{{ vehicle.get_absolute_url }}" class="badge text-bg-dark font-monospace text-decoration-none me-2">{{ vehicle.plate }}</a>
+            <a href="{{ vehicle.get_absolute_url }}" class="plate me-2">{{ vehicle.plate }}</a>
             {{ vehicle.make }} {{ vehicle.model }}
           </div>
           <span class="small text-secondary">
@@ -81,18 +74,16 @@
     </div>
 
     <div class="card p-4">
-      <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
-        <i class="bi bi-file-earmark-text me-1"></i> Últimos presupuestos
-      </h2>
+      <h2 class="section-title">Últimos presupuestos</h2>
       {% if quotes %}
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table table-flush align-middle">
           <tbody>
             {% for quote in quotes %}
             <tr>
               <td><a href="{{ quote.get_absolute_url }}" class="fw-semibold text-decoration-none">{{ quote.number }}</a></td>
               <td>{{ quote.issue_date|date:"d/m/Y" }}</td>
-              <td><span class="font-monospace">{{ quote.vehicle.plate }}</span></td>
+              <td><span class="plate">{{ quote.vehicle.plate }}</span></td>
               <td>{% include "billing/includes/status_badge.html" with status=quote.status label=quote.get_status_display %}</td>
               <td class="text-end fw-semibold">{{ quote.total|floatformat:2 }} €</td>
             </tr>
@@ -106,18 +97,16 @@
     </div>
 
     <div class="card p-4">
-      <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
-        <i class="bi bi-receipt me-1"></i> Últimas facturas
-      </h2>
+      <h2 class="section-title">Últimas facturas</h2>
       {% if invoices %}
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table table-flush align-middle">
           <tbody>
             {% for invoice in invoices %}
             <tr>
               <td class="fw-semibold">{{ invoice.number }}</td>
               <td>{{ invoice.issue_date|date:"d/m/Y" }}</td>
-              <td><span class="font-monospace">{{ invoice.vehicle.plate }}</span></td>
+              <td><span class="plate">{{ invoice.vehicle.plate }}</span></td>
               <td>{% include "billing/includes/status_badge.html" with status=invoice.status label=invoice.get_status_display %}</td>
               <td class="text-end fw-semibold">{{ invoice.total|floatformat:2 }} €</td>
             </tr>
