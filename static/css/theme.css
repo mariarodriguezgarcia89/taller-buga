@@ -199,3 +199,54 @@
       var(--login-bg) center / cover no-repeat;
   }
 }
+/* Dashboard cards that link somewhere */
+.card-link { color: inherit; text-decoration: none; transition: box-shadow .15s, transform .15s; }
+.card-link:hover, .card-link:focus-visible { box-shadow: 0 .5rem 1.2rem rgba(18, 50, 79, .12); transform: translateY(-1px); }
+
+/* Monthly revenue chart: plain HTML bars, heights computed in the view */
+.revenue-chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+  height: 240px;
+}
+.revenue-col { position: relative; display: flex; flex-direction: column; outline: none; }
+.revenue-track { flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #c9d1db; }
+.revenue-bar {
+  width: min(70%, 34px);
+  min-height: 2px;
+  background: var(--tb-navy);
+  border-radius: 4px 4px 0 0;
+  transition: background .15s;
+}
+.revenue-bar.is-current { background: repeating-linear-gradient(135deg, var(--tb-navy) 0 4px, #4d6c8a 4px 7px); }
+.revenue-col:hover .revenue-bar, .revenue-col:focus .revenue-bar { background: var(--tb-orange); }
+.revenue-label { height: 1.6rem; padding-top: .35rem; text-align: center; font-size: .75rem; color: #6c7a89; }
+.revenue-tip {
+  position: absolute;
+  bottom: calc(100% - 1.2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  min-width: 9rem;
+  padding: .45rem .65rem;
+  border-radius: .45rem;
+  background: var(--tb-navy-dark);
+  color: #fff;
+  font-size: .78rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s;
+}
+.revenue-col:hover .revenue-tip, .revenue-col:focus .revenue-tip { opacity: 1; }
+.revenue-col:first-child .revenue-tip { left: 0; transform: none; }
+.revenue-col:last-child .revenue-tip { left: auto; right: 0; transform: none; }
+
+/* Paid vs outstanding split bar */
+.collect-bar { display: flex; gap: 2px; height: 14px; }
+.collect-bar > div { border-radius: 4px; }
+.collect-paid { background: #1f8a5b; }
+.collect-pending { flex: 1; background: var(--tb-orange); }
+.legend-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .35rem; vertical-align: baseline; }

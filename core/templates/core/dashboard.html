@@ -6,12 +6,12 @@
 <h1 class="h3 fw-bold mb-1">Hola, {{ user.first_name|default:user.username }} 👋</h1>
 <p class="text-secondary mb-4">Así está hoy el taller.</p>
 
-<div class="row g-3">
+<div class="row g-3 mb-4">
   <div class="col-sm-6 col-xl-3">
-    <div class="card p-3 d-flex flex-row align-items-center gap-3">
+    <a href="{% url 'customers:customer_list' %}" class="card card-link p-3 d-flex flex-row align-items-center gap-3">
       <div class="stat-icon"><i class="bi bi-people"></i></div>
       <div><div class="text-secondary small">Clientes</div><div class="h4 fw-bold mb-0">{{ customer_count }}</div></div>
-    </div>
+    </a>
   </div>
   <div class="col-sm-6 col-xl-3">
     <div class="card p-3 d-flex flex-row align-items-center gap-3">
@@ -20,15 +20,107 @@
     </div>
   </div>
   <div class="col-sm-6 col-xl-3">
-    <div class="card p-3 d-flex flex-row align-items-center gap-3">
+    <a href="{% url 'billing:quote_list' %}" class="card card-link p-3 d-flex flex-row align-items-center gap-3">
       <div class="stat-icon"><i class="bi bi-file-earmark-text"></i></div>
       <div><div class="text-secondary small">Presupuestos abiertos</div><div class="h4 fw-bold mb-0">{{ open_quote_count }}</div></div>
-    </div>
+    </a>
   </div>
   <div class="col-sm-6 col-xl-3">
-    <div class="card p-3 d-flex flex-row align-items-center gap-3">
+    <a href="{% url 'billing:invoice_list' %}?status=pending" class="card card-link p-3 d-flex flex-row align-items-center gap-3">
       <div class="stat-icon"><i class="bi bi-receipt"></i></div>
       <div><div class="text-secondary small">Facturas por cobrar</div><div class="h4 fw-bold mb-0">{{ unpaid_invoice_count }}</div></div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card p-4 h-100">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1">Facturación de los últimos 12 meses</h2>
+          <p class="text-secondary small mb-0">IVA incluido · sin facturas anuladas</p>
+        </div>
+        <div class="text-end">
+          <div class="h3 fw-bold mb-0">{{ revenue.period_total|floatformat:"0g" }} €</div>
+          <div class="small text-secondary">
+            {{ revenue.months.11.month|date:"F"|capfirst }} (en curso) {{ revenue.this_month|floatformat:"0g" }} €
+            · {{ revenue.months.10.month|date:"F"|lower }} {{ revenue.previous_month|floatformat:"0g" }} €
+          </div>
+        </div>
+      </div>
+
+      <div class="revenue-chart" role="img" aria-label="Gráfico de barras con la facturación mensual; los datos están en la tabla de abajo">
+        {% for bar in bars %}
+        <div class="revenue-col" tabindex="0">
+          <div class="revenue-track">
+            <div class="revenue-bar{% if bar.current %} is-current{% endif %}" style="height: {{ bar.height }}%"></div>
+          </div>
+          <div class="revenue-label">{{ bar.month.month|date:"M"|capfirst }}</div>
+          <div class="revenue-tip">
+            <strong>{{ bar.month.month|date:"F Y"|capfirst }}</strong><br>
+            {{ bar.month.total|floatformat:"2g" }} €<br>
+            <span class="opacity-75">{{ bar.month.count }} factura{{ bar.month.count|pluralize }}{% if bar.current %} · mes en curso{% endif %}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <details class="mt-3 small">
+        <summary class="text-secondary">Ver los datos en tabla</summary>
+        <table class="table table-sm mt-2 mb-0">
+          <thead><tr><th>Mes</th><th class="text-end">Facturas</th><th class="text-end">Facturado</th></tr></thead>
+          <tbody>
+            {% for bar in bars %}
+            <tr><td>{{ bar.month.month|date:"F Y"|capfirst }}</td><td class="text-end">{{ bar.month.count }}</td><td class="text-end">{{ bar.month.total|floatformat:"2g" }} €</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card p-4 h-100">
+      <h2 class="h5 fw-bold mb-1">Cobros</h2>
+      <p class="text-secondary small mb-3">De lo facturado en los últimos 12 meses</p>
+
+      <div class="collect-bar mb-2" role="img" aria-label="Cobrado {{ paid_percent }} %, pendiente {{ pending_percent }} %">
+        <div class="collect-paid" style="width: {{ paid_percent }}%"></div>
+        <div class="collect-pending"></div>
+      </div>
+      <div class="d-flex justify-content-between small mb-4">
+        <div>
+          <div class="text-secondary"><span class="legend-dot collect-paid"></span>Cobrado · {{ paid_percent }} %</div>
+          <div class="h5 fw-bold mb-0">{{ revenue.paid_total|floatformat:"2g" }} €</div>
+        </div>
+        <div class="text-end">
+          <div class="text-secondary"><span class="legend-dot collect-pending"></span>Pendiente · {{ pending_percent }} %</div>
+          <div class="h5 fw-bold mb-0">{{ revenue.outstanding_total|floatformat:"2g" }} €</div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h6 fw-bold mb-0">
+          <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Vencidas
+        </h3>
+        <span class="small text-danger fw-semibold">{{ revenue.overdue_total|floatformat:"2g" }} €</span>
+      </div>
+      {% if overdue_invoices %}
+      <ul class="list-unstyled small mb-0">
+        {% for invoice in overdue_invoices %}
+        <li class="d-flex justify-content-between gap-2 py-2 border-top">
+          <a href="{{ invoice.get_absolute_url }}" class="text-decoration-none">
+            <span class="fw-semibold">{{ invoice.number }}</span><br>
+            <span class="text-secondary">{{ invoice.customer.display_name }} · venció el {{ invoice.due_date|date:"d/m/Y" }}</span>
+          </a>
+          <span class="fw-semibold text-nowrap">{{ invoice.total|floatformat:"2g" }} €</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="small text-secondary mb-0"><i class="bi bi-check-circle text-success me-1"></i> No hay facturas vencidas.</p>
+      {% endif %}
     </div>
   </div>
 </div>
