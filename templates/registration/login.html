@@ -55,6 +55,27 @@
             </button>
           </form>
 
+          {% if demo_login %}
+          <div class="demo-login mt-4">
+            <p class="fw-semibold mb-1"><i class="bi bi-stars me-1"></i> ¿Solo quieres echar un vistazo?</p>
+            <p class="small mb-2">
+              Usuario <code>{{ demo_login.username }}</code> · contraseña <code>{{ demo_login.password }}</code>.
+              Los datos son ficticios y se restauran cada noche.
+            </p>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="fill-demo"
+                    data-username="{{ demo_login.username }}" data-password="{{ demo_login.password }}">
+              Usar la cuenta de demo
+            </button>
+          </div>
+          <script>
+            document.getElementById("fill-demo").addEventListener("click", (event) => {
+              document.getElementById("id_username").value = event.currentTarget.dataset.username;
+              document.getElementById("id_password").value = event.currentTarget.dataset.password;
+              event.currentTarget.closest(".card").querySelector("form").requestSubmit();
+            });
+          </script>
+          {% endif %}
+
           <p class="text-center small text-secondary mt-4 mb-0 d-lg-none">
             <i class="bi bi-geo-alt-fill me-1"></i>Taller Buga · en el Berbés, Vigo
           </p>

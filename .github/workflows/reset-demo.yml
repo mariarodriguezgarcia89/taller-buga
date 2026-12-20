@@ -1,0 +1,28 @@
+name: Reset demo data
+
+# Visitors can edit and delete anything in the demo, so it is restored every night.
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Reseed the production database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: reset-job-only
+          DEMO_USERNAME: demo
+          DEMO_PASSWORD: berbes-2026
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_demo --reset
+          python manage.py ensure_demo_user
