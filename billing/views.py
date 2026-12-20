@@ -12,6 +12,7 @@ from customers.models import Customer, Vehicle, normalize_plate
 
 from .forms import QuoteForm, QuoteLineFormSet
 from .models import CatalogItem, Invoice, Quote
+from .pdf import render_document_pdf
 
 
 class DocumentListMixin:
@@ -75,6 +76,28 @@ class InvoiceDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["today"] = timezone.localdate()
         return context
+
+
+class DocumentPdfView(DetailView):
+    """Serve a quote or invoice as a PDF."""
+
+    title = ""
+
+    def get_queryset(self):
+        return self.model.objects.select_related("customer", "vehicle", "insurer").prefetch_related("lines")
+
+    def render_to_response(self, context, **response_kwargs):
+        return render_document_pdf(self.request, self.object, self.title)
+
+
+class QuotePdfView(DocumentPdfView):
+    model = Quote
+    title = "Presupuesto"
+
+
+class InvoicePdfView(DocumentPdfView):
+    model = Invoice
+    title = "Factura"
 
 
 class InvoiceMarkPaidView(View):

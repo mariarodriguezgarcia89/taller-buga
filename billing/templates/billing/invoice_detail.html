@@ -22,15 +22,20 @@
     </p>
   </div>
 
-  {% if invoice.status == "pending" %}
-  <form method="post" action="{% url 'billing:invoice_mark_paid' invoice.pk %}" class="d-flex flex-wrap align-items-center gap-2">
-    {% csrf_token %}
-    <label for="paid_date" class="small text-secondary">Cobrada el</label>
-    <input type="date" id="paid_date" name="paid_date" class="form-control w-auto"
-           value="{{ today|date:'Y-m-d' }}" min="{{ invoice.issue_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
-    <button type="submit" class="btn btn-success"><i class="bi bi-cash-coin me-1"></i> Marcar como cobrada</button>
-  </form>
-  {% endif %}
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <a href="{% url 'billing:invoice_pdf' invoice.pk %}" class="btn btn-outline-secondary" target="_blank" rel="noopener">
+      <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+    </a>
+    {% if invoice.status == "pending" %}
+    <form method="post" action="{% url 'billing:invoice_mark_paid' invoice.pk %}" class="d-flex flex-wrap align-items-center gap-2">
+      {% csrf_token %}
+      <label for="paid_date" class="small text-secondary">Cobrada el</label>
+      <input type="date" id="paid_date" name="paid_date" class="form-control w-auto"
+             value="{{ today|date:'Y-m-d' }}" min="{{ invoice.issue_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required>
+      <button type="submit" class="btn btn-success"><i class="bi bi-cash-coin me-1"></i> Marcar como cobrada</button>
+    </form>
+    {% endif %}
+  </div>
 </div>
 
 <div class="row g-4">

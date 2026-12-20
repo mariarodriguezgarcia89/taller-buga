@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} {{ doc.number }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 22mm;
+    @bottom-center {
+      content: "{{ garage.name }} · {{ title }} {{ doc.number }} · Página " counter(page) " de " counter(pages);
+      font: 8pt "DejaVu Sans", sans-serif;
+      color: #6c7a89;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font: 9.5pt/1.45 "DejaVu Sans", sans-serif; color: #1f2d3a; margin: 0; }
+  .navy { color: #12324f; }
+  .muted { color: #6c7a89; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start;
+          border-bottom: 3pt solid #f08a24; padding-bottom: 10pt; margin-bottom: 16pt; }
+  .brand { font-size: 17pt; font-weight: bold; color: #12324f; margin: 0 0 3pt; }
+  .brand span { color: #f08a24; }
+  .garage { font-size: 8.5pt; }
+  .doc-title { text-align: right; }
+  .doc-title h1 { font-size: 20pt; margin: 0; color: #12324f; text-transform: uppercase; letter-spacing: 1pt; }
+  .doc-title .number { font-size: 11pt; font-weight: bold; }
+  .meta { display: flex; gap: 12pt; margin-bottom: 16pt; }
+  .box { flex: 1; background: #f3f6f9; border-radius: 4pt; padding: 9pt 11pt; }
+  .box h2 { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: #6c7a89; margin: 0 0 4pt; }
+  .box p { margin: 0; }
+  .plate { display: inline-block; background: #12324f; color: #fff; font-family: "DejaVu Sans Mono", monospace;
+           font-size: 8.5pt; padding: 1pt 5pt; border-radius: 2pt; }
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 14pt; }
+  table.lines th { background: #12324f; color: #fff; font-size: 8pt; text-transform: uppercase;
+                   letter-spacing: .5pt; padding: 6pt 7pt; text-align: left; }
+  table.lines td { padding: 6pt 7pt; border-bottom: .6pt solid #dde3ea; }
+  table.lines tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; white-space: nowrap; }
+  .totals { width: 55%; margin-left: auto; border-collapse: collapse; }
+  .totals td { padding: 3.5pt 7pt; white-space: nowrap; }
+  .totals .grand td { border-top: 1.5pt solid #12324f; font-size: 12pt; font-weight: bold; color: #12324f; padding-top: 6pt; }
+  .notes { margin-top: 16pt; font-size: 8.5pt; }
+  .stamp { display: inline-block; margin-top: 4pt; padding: 2pt 7pt; border: 1.2pt solid #198754;
+           color: #198754; font-weight: bold; font-size: 9pt; border-radius: 3pt; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <p class="brand">Taller <span>Buga</span></p>
+      <div class="garage muted">
+        {{ garage.name }} · NIF {{ garage.tax_id }}<br>
+        {{ garage.address }}, {{ garage.city }}<br>
+        Tel. {{ garage.phone }} · {{ garage.email }}
+      </div>
+    </div>
+    <div class="doc-title">
+      <h1>{{ title }}</h1>
+      <div class="number navy">{{ doc.number }}</div>
+      <div class="muted">Fecha: {{ doc.issue_date|date:"d/m/Y" }}</div>
+      {% if doc.valid_until %}<div class="muted">Válido hasta: {{ doc.valid_until|date:"d/m/Y" }}</div>{% endif %}
+      {% if doc.due_date and not doc.paid_date %}<div class="muted">Vencimiento: {{ doc.due_date|date:"d/m/Y" }}</div>{% endif %}
+      {% if doc.paid_date %}<div class="stamp">COBRADA {{ doc.paid_date|date:"d/m/Y" }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="box">
+      <h2>Cliente</h2>
+      <p><strong>{{ doc.customer.display_name }}</strong></p>
+      {% if doc.customer.tax_id %}<p>NIF/CIF: {{ doc.customer.tax_id }}</p>{% endif %}
+      {% if doc.customer.address %}<p>{{ doc.customer.address }}</p>{% endif %}
+      {% if doc.customer.postal_code or doc.customer.city %}<p>{{ doc.customer.postal_code }} {{ doc.customer.city }}</p>{% endif %}
+      {% if doc.customer.phone %}<p>Tel. {{ doc.customer.phone }}</p>{% endif %}
+    </div>
+    <div class="box">
+      <h2>Vehículo</h2>
+      <p><span class="plate">{{ doc.vehicle.plate }}</span> <strong>{{ doc.vehicle.make }} {{ doc.vehicle.model }}</strong></p>
+      {% if doc.vehicle.year %}<p>Año: {{ doc.vehicle.year }}</p>{% endif %}
+      {% if doc.vehicle.mileage %}<p>Kilometraje: {{ doc.vehicle.mileage|floatformat:"0g" }} km</p>{% endif %}
+      {% if doc.insurer %}<p>Aseguradora: {{ doc.insurer }}</p>{% endif %}
+    </div>
+  </div>
+
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="num">Cantidad</th>
+        <th class="num">Precio</th>
+        <th class="num">Importe</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in doc.lines.all %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td class="num">{{ line.quantity|floatformat:"-2" }}</td>
+        <td class="num">{{ line.unit_price|floatformat:"2g" }} €</td>
+        <td class="num">{{ line.amount|floatformat:"2g" }} €</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td class="muted">Subtotal</td><td class="num">{{ doc.subtotal|floatformat:"2g" }} €</td></tr>
+    {% if doc.discount_percent %}
+    <tr><td class="muted">Descuento aseguradora ({{ doc.discount_percent|floatformat:"-2" }} %)</td><td class="num">−{{ doc.discount_amount|floatformat:"2g" }} €</td></tr>
+    {% endif %}
+    <tr><td class="muted">Base imponible</td><td class="num">{{ doc.taxable_base|floatformat:"2g" }} €</td></tr>
+    <tr><td class="muted">IVA ({{ doc.vat_rate|floatformat:"-2" }} %)</td><td class="num">{{ doc.vat_amount|floatformat:"2g" }} €</td></tr>
+    <tr class="grand"><td>Total</td><td class="num">{{ doc.total|floatformat:"2g" }} €</td></tr>
+  </table>
+
+  {% if doc.notes %}
+  <div class="notes"><strong>Observaciones:</strong><br>{{ doc.notes|linebreaksbr }}</div>
+  {% endif %}
+</body>
+</html>
