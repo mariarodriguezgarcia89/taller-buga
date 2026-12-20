@@ -1,13 +1,15 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
-from django.views.generic import DetailView, ListView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from customers.models import normalize_plate
+from customers.models import Customer, Vehicle, normalize_plate
 
-from .models import Quote
+from .forms import QuoteForm, QuoteLineFormSet
+from .models import CatalogItem, Quote
 
 
 class QuoteListView(ListView):
@@ -68,6 +70,73 @@ class QuoteDetailView(DetailView):
         ]
         context["invoice"] = getattr(quote, "invoice", None)
         return context
+
+
+class QuoteFormMixin:
+    """Handle the quote header form and its line formset together."""
+
+    model = Quote
+    form_class = QuoteForm
+    template_name = "billing/quote_form.html"
+
+    def get_formset(self):
+        return QuoteLineFormSet(
+            self.request.POST or None,
+            instance=self.object or Quote(),
+            prefix="lines",
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.setdefault("formset", self.get_formset())
+        context["form_data"] = self.get_form_data()
+        return context
+
+    def get_form_data(self):
+        """Data the page script needs: vehicles per customer, discounts and catalog prices."""
+        return {
+            "discounts": {
+                customer.pk: str(customer.insurer.discount_percent if customer.insurer else 0)
+                for customer in Customer.objects.select_related("insurer")
+            },
+            "vehicles": [
+                {"id": vehicle.pk, "customer": vehicle.customer_id, "label": str(vehicle)}
+                for vehicle in Vehicle.objects.all()
+            ],
+            "catalog": {
+                item.pk: {"description": item.description, "price": str(item.unit_price)}
+                for item in CatalogItem.objects.all()
+            },
+            "vatRate": str(self.object.vat_rate if self.object else Quote._meta.get_field("vat_rate").default),
+        }
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object() if "pk" in kwargs else None
+        form = self.get_form()
+        formset = self.get_formset()
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                self.object = form.save()
+                formset.instance = self.object
+                formset.save()
+            messages.success(request, self.success_message.format(number=self.object.number))
+            return redirect(self.object)
+        return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+
+class QuoteCreateView(QuoteFormMixin, CreateView):
+    success_message = "Presupuesto {number} creado."
+
+
+class QuoteUpdateView(QuoteFormMixin, UpdateView):
+    success_message = "Cambios del presupuesto {number} guardados."
+
+    def dispatch(self, request, *args, **kwargs):
+        quote = get_object_or_404(Quote, pk=kwargs["pk"])
+        if not quote.is_editable:
+            messages.error(request, "Solo se pueden editar presupuestos en borrador.")
+            return redirect(quote)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class QuoteStatusUpdateView(View):
