@@ -1,19 +1,19 @@
 <tr class="quote-line{% if line.DELETE.value %} d-none{% endif %}" data-line>
-  <td style="min-width: 200px;">
+  <td style="min-width: 170px;">
     {% for hidden in line.hidden_fields %}{{ hidden }}{% endfor %}
     {{ line.catalog_item }}
     {% for error in line.catalog_item.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
   </td>
-  <td style="min-width: 240px;">
+  <td style="min-width: 200px;">
     {{ line.description }}
     {% for error in line.description.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
     {% for error in line.non_field_errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
   </td>
-  <td style="width: 110px;">
+  <td style="min-width: 90px;">
     {{ line.quantity }}
     {% for error in line.quantity.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
   </td>
-  <td style="width: 140px;">
+  <td style="min-width: 110px;">
     {{ line.unit_price }}
     {% for error in line.unit_price.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
   </td>

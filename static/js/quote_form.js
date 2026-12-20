@@ -47,7 +47,7 @@
     const customerId = Number(customerSelect.value);
     const selected = vehicleSelect.value;
     const vehicles = data.vehicles.filter((vehicle) => vehicle.customer === customerId);
-    vehicleSelect.replaceChildren(new Option(customerId ? "---------" : "Elige antes un cliente", ""));
+    vehicleSelect.replaceChildren(new Option(customerId ? "Elige un vehículo" : "Elige antes un cliente", ""));
     for (const vehicle of vehicles) {
       vehicleSelect.add(new Option(vehicle.label, vehicle.id, false, String(vehicle.id) === selected));
     }

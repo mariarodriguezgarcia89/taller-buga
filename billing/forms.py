@@ -21,7 +21,9 @@ class QuoteForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["customer"].queryset = self.fields["customer"].queryset.select_related("insurer")
+        self.fields["customer"].empty_label = "Elige un cliente"
         self.fields["vehicle"].queryset = self.fields["vehicle"].queryset.select_related("customer")
+        self.fields["vehicle"].empty_label = "Elige un vehículo"
 
     def clean(self):
         cleaned_data = super().clean()
