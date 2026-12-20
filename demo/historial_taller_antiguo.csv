@@ -1,0 +1,20 @@
+Cliente;Teléfono;Email;Matrícula;Marca;Modelo;Fecha;Trabajo;Importe;Estado
+Lucia Otero Fernandez;+34 600123456;;1234 bcd;SEAT;Ibiza;12/03/2022;Revision y aceite;95,00;Pagado
+LUCIA OTERO;600-12-34-56;lucia.otero@example.com;1234-BCD;Seat;ibiza;2023-04-02;Pastillas freno;138,5;COBRADO
+Xoán Comesaña;;XOAN.COMESANA@EXAMPLE.COM;4821 FHK;VW;Golf;5/7/22;Cambio bateria;149.90;pagado
+Brais Martínez;633410552;;2096-dks;Renault;Clio;03/11/2021;Correa distribución;  480 ;ok
+Transportes Bouzas SL;986-23-45-67;;5678 xyz;Renault;Master;14/01/2023;Neumaticos traseros;1.240,00 €;pte cobro
+Transportes Bouzas S.L.;986 234 567;;5678XYZ;Renault;Master;14/01/2023;Neumaticos traseros;1.240,00 €;pte cobro
+José Ramón Lago Pino;+34 699 88 77 66;jr.lago@example.com;6123 HJK;Volkswagen;Polo;21/06/2022;Pre ITV;45;Pagado
+José Ramón Lago Pino;699887766;;6123HJK;VW;Polo;09/02/2023;Cambio aceite;89,90;pendiente
+Begoña Novoa Sanmartín;0034 677 55 44 33;;7781 JKL;Toyota;Yaris;30/09/2021;Aire acondicionado;70;PAGADA
+
+Begoña Novoa;677554433;BEGONA.NOVOA@example.com;7781-jkl;toyota;yaris;12/12/2022;Revisión general;  120,00€;cobrada
+Autoescuela Calvario SL;986 11 22 33;info@autoescuela-calvario.example;2459 KMN;Seat;León;17/05/2023;Embrague;612,40;Pendiente de pago
+Autoescuela Calvario SL;986 11 22 33;info@autoescuela-calvario.example;8830 KMP;Seat;León;31/02/2023;Frenos traseros;210;pagado
+Cliente sin datos;;;3311 BBC;Opel;Astra;10/10/2022;Revision;90;pagado
+Rosa Iglesias Carballo;630 40 89 56;;;Nissan;Qashqai;08/08/2023;Cambio escobillas;25;pagado
+Manuel Estévez;655631274;;3348 CBN;Ford;Focus;22/02/2022;Cambio de neumáticos;;pagado
+Manuel Estévez;655631274;;3348 CBN;Ford;Focus;15/06/2023;Pastillas;-40;pagado
+Noa Vázquez Lago;688 964 581;noa.vazquez@example.com;1459GTZ;Opel;Corsa;mañana;Revisión;80;pagado
+Sabela Domínguez;610 286 734;;6935 HMS;Hyundai;i30;01/04/2023;Cambio aceite;92,3;en curso
