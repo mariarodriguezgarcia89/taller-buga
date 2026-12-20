@@ -1,0 +1,27 @@
+<div class="card p-4">
+  <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Trabajos y recambios</h2>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th class="text-end">Cantidad</th>
+          <th class="text-end">Precio</th>
+          <th class="text-end">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in doc.lines.all %}
+        <tr>
+          <td>{{ line.description }}</td>
+          <td class="text-end">{{ line.quantity|floatformat:"-2" }}</td>
+          <td class="text-end text-nowrap">{{ line.unit_price|floatformat:"2g" }} €</td>
+          <td class="text-end text-nowrap fw-semibold">{{ line.amount|floatformat:"2g" }} €</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-secondary">No hay líneas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

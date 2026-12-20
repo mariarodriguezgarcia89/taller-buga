@@ -3,21 +3,25 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from customers.models import Customer, Vehicle, normalize_plate
 
 from .forms import QuoteForm, QuoteLineFormSet
-from .models import CatalogItem, Quote
+from .models import CatalogItem, Invoice, Quote
 
 
-class QuoteListView(ListView):
-    model = Quote
+class DocumentListMixin:
+    """List of quotes or invoices with status tabs and search by number, customer or plate."""
+
     paginate_by = 20
+    all_label = "Todos"
 
     def get_queryset(self):
-        queryset = Quote.objects.select_related("customer", "vehicle").prefetch_related("lines")
+        queryset = self.model.objects.select_related("customer", "vehicle").prefetch_related("lines")
         if self.status:
             queryset = queryset.filter(status=self.status)
         for term in self.search_query.split():
@@ -33,7 +37,7 @@ class QuoteListView(ListView):
     @property
     def status(self):
         status = self.request.GET.get("status", "")
-        return status if status in Quote.Status.values else ""
+        return status if status in self.model.Status.values else ""
 
     @property
     def search_query(self):
@@ -41,13 +45,51 @@ class QuoteListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        counts = dict(Quote.objects.order_by().values_list("status").annotate(total=Count("id")))
-        context["status_tabs"] = [("", "Todos", sum(counts.values()))] + [
-            (value, label, counts.get(value, 0)) for value, label in Quote.Status.choices
+        counts = dict(self.model.objects.order_by().values_list("status").annotate(total=Count("id")))
+        context["status_tabs"] = [("", self.all_label, sum(counts.values()))] + [
+            (value, label, counts.get(value, 0)) for value, label in self.model.Status.choices
         ]
         context["current_status"] = self.status
         context["query"] = self.search_query
         return context
+
+
+class QuoteListView(DocumentListMixin, ListView):
+    model = Quote
+
+
+class InvoiceListView(DocumentListMixin, ListView):
+    model = Invoice
+    all_label = "Todas"
+
+
+class InvoiceDetailView(DetailView):
+    model = Invoice
+
+    def get_queryset(self):
+        return Invoice.objects.select_related("customer", "vehicle", "insurer", "quote").prefetch_related(
+            "lines"
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["today"] = timezone.localdate()
+        return context
+
+
+class InvoiceMarkPaidView(View):
+    """Mark an invoice as paid on the given date (today by default). POST only."""
+
+    def post(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        paid_date = parse_date(request.POST.get("paid_date", "") or "") or None
+        try:
+            invoice.mark_as_paid(paid_date)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            messages.success(request, f"Factura {invoice.number} marcada como cobrada.")
+        return redirect(invoice)
 
 STATUS_ACTIONS = {
     Quote.Status.SENT: ("Marcar como enviado", "btn-outline-primary", "bi-send"),

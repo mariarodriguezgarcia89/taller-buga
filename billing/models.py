@@ -1,13 +1,14 @@
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from core.models import TimeStampedModel
 from customers.models import Customer, Insurer, Vehicle
-from django.urls import reverse
 
 CENT = Decimal("0.01")
 PERCENT_VALIDATORS = [MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("100"))]
@@ -188,6 +189,8 @@ class Quote(BillingDocument):
     def get_absolute_url(self):
         return reverse("billing:quote_detail", args=[self.pk])
 
+    PAYMENT_TERM_DAYS = 30
+
     @property
     def is_editable(self):
         return self.status == self.Status.DRAFT
@@ -218,6 +221,7 @@ class Quote(BillingDocument):
             insurer=self.insurer,
             discount_percent=self.discount_percent,
             vat_rate=self.vat_rate,
+            due_date=timezone.localdate() + timedelta(days=self.PAYMENT_TERM_DAYS),
         )
         InvoiceLine.objects.bulk_create(
             InvoiceLine(
@@ -273,6 +277,30 @@ class Invoice(BillingDocument):
     class Meta(BillingDocument.Meta):
         verbose_name = "factura"
         verbose_name_plural = "facturas"
+
+    def get_absolute_url(self):
+        return reverse("billing:invoice_detail", args=[self.pk])
+
+    @property
+    def is_overdue(self):
+        return (
+            self.status == self.Status.PENDING
+            and self.due_date is not None
+            and self.due_date < timezone.localdate()
+        )
+
+    def mark_as_paid(self, paid_date=None):
+        """Record the payment. Only pending invoices can be marked as paid."""
+        if self.status != self.Status.PENDING:
+            raise ValidationError("Solo se pueden cobrar facturas pendientes.")
+        paid_date = paid_date or timezone.localdate()
+        if paid_date < self.issue_date:
+            raise ValidationError("La fecha de cobro no puede ser anterior a la de la factura.")
+        if paid_date > timezone.localdate():
+            raise ValidationError("La fecha de cobro no puede ser futura.")
+        self.status = self.Status.PAID
+        self.paid_date = paid_date
+        self.save(update_fields=["status", "paid_date", "updated_at"])
 
 
 class InvoiceLine(DocumentLine):
