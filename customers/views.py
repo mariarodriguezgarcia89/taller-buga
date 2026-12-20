@@ -1,9 +1,10 @@
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, Q, Value
 from django.db.models.functions import Coalesce, Lower, NullIf
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView
 
-from .forms import CustomerForm, VehicleForm
+from .forms import CustomerForm, HistoryImportForm, VehicleForm
+from .importer import import_history
 from .models import Customer, Vehicle, normalize_plate
 
 from dataclasses import dataclass
@@ -192,3 +193,18 @@ class VehicleUpdateView(SuccessMessageMixin, UpdateView):
 
     def get_success_message(self, cleaned_data):
         return f"Cambios de {self.object.plate} guardados."
+
+
+class HistoryImportView(FormView):
+    """Upload the old system's CSV and show what was imported, skipped or rejected."""
+
+    form_class = HistoryImportForm
+    template_name = "customers/history_import.html"
+
+    def form_valid(self, form):
+        try:
+            report = import_history(form.cleaned_data["file"].read(), dry_run=form.cleaned_data["dry_run"])
+        except ValueError as error:
+            form.add_error("file", str(error))
+            return self.form_invalid(form)
+        return self.render_to_response(self.get_context_data(form=form, report=report))
