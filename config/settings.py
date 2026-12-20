@@ -131,3 +131,13 @@ LOGIN_REDIRECT_URL = "core:dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
 FORMAT_MODULE_PATH = ["config.formats"]
+
+# Garage details printed on quote and invoice PDFs. Fictional business.
+GARAGE = {
+    "name": "Taller Buga en el Berbés",
+    "tax_id": "B00000000",
+    "address": "Rúa da Ribeira do Berbés, s/n",
+    "city": "36202 Vigo (Pontevedra)",
+    "phone": "986 000 000",
+    "email": "hola@tallerbuga.example",
+}
